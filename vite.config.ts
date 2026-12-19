@@ -11,20 +11,14 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: [
-          'favicon.ico',
-          'apple-touch-icon.png',
-          'icon.svg',
-          'banner.jpg',
-          'faisca.jpg',
-          'foguinho.jpg',
-          'pwa-192x192.png',
-          'pwa-512x512.png',
-          'pwa-maskable-512x512.png',
-          'assets/aistudio/LogoCorpoDeBombeiros_57dfdd49.png',
-        ],
+        includeManifestIcons: false,
+        // All public assets (icons, images, logo) are already matched by workbox.globPatterns.
+        // Listing them again in includeAssets causes duplicate entries and revision conflicts
+        // (notably assets/aistudio/* gets revision: null from globPatterns vs MD5 from includeAssets),
+        // which makes Workbox throw add-to-cache-list-conflicting-entries and aborts SW install.
         manifest: {
           id: '/',
+          lang: 'pt-BR',
           name: 'Heróis do Fogo: Hub de Operações CBMMG',
           short_name: 'HeróisDoFogo',
           description: 'Jogo arcade PWA de resgate e combate a incêndio com os bombeiros Foguinho e Faísca em missões prediais (10 Andares), florestais (Parque Estadual) e aquáticas.',
@@ -62,6 +56,36 @@ export default defineConfig(() => {
           skipWaiting: true,
           navigateFallback: 'index.html',
           maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+          runtimeCaching: [
+            {
+              urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'google-fonts-cache',
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'gstatic-fonts-cache',
+                expiration: {
+                  maxEntries: 10,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+          ],
         },
         devOptions: {
           enabled: true,
